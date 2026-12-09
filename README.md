@@ -8,6 +8,13 @@
 Scans Classical Greek dactylic hexameter, and reports **only what the metre
 itself settles**.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/greekscansion-dark.svg">
+  <img alt="Odyssey 1.1 split into syllables, with the long and short marks the spelling fixes and the ones the metre decides" src="docs/media/greekscansion-light.svg" width="100%">
+</picture>
+
+<sub>Real output of `greekscan` on Odyssey 1.1.</sub>
+
 The idea the program rests on is that a scansion does not need an authority to
 be checked against. Hexameter is a strict grammar — six feet; the first five a
 dactyl (`- u u`) or a spondee (`- -`); the sixth two syllables, heavy then
