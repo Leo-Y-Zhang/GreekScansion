@@ -101,3 +101,24 @@ class TestModuleEntryPoint:
         )
         assert done.returncode == 0, done.stderr
         assert "scanned uniquely" in done.stdout
+
+    def test_standard_input_is_utf8_whatever_the_console_uses(self):
+        """`python -m greekscan - < your-text.txt` is documented too. A Windows
+        console decodes standard input as cp1252, which turned every line into
+        nonsense."""
+        import os
+        import pathlib
+        import subprocess
+        import sys
+
+        root = pathlib.Path(__file__).resolve().parent.parent
+        env = dict(os.environ, PYTHONPATH=str(root / "src"), PYTHONIOENCODING="cp1252")
+        done = subprocess.run(
+            [sys.executable, "-m", "greekscan", "-"],
+            input=(root / "corpus" / "sample.txt").read_bytes(),
+            capture_output=True,
+            env=env,
+            cwd=root,
+        )
+        assert done.returncode == 0, done.stderr
+        assert b"3 lines: 2 scanned uniquely, 1 ambiguous, 0 unscannable" in done.stdout

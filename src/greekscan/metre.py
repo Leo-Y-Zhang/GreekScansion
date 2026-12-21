@@ -22,6 +22,7 @@ from __future__ import annotations
 
 from itertools import product
 
+from .orthography import unread_letters
 from .quantity import EITHER, HEAVY, LIGHT, weights_for
 from .syllable import MAX_SYNIZESIS_SITES, Syllable, capped_sites, syllabify, variants
 
@@ -91,13 +92,16 @@ class Reading:
 class Result:
     """What the scanner concluded about one line, and why."""
 
-    __slots__ = ("line", "readings", "plain_weights", "sites")
+    __slots__ = ("line", "readings", "plain_weights", "sites", "unread")
 
-    def __init__(self, line: str, readings: list[Reading], plain_weights: list[str], sites: int) -> None:
+    def __init__(self, line: str, readings: list[Reading], plain_weights: list[str], sites: int,
+                 unread: list[str] | None = None) -> None:
         self.line = line
         self.readings = readings
         self.plain_weights = plain_weights
         self.sites = sites
+        #: Letters in the line that the scanner cannot read as Greek.
+        self.unread = unread or []
 
     @property
     def candidates(self) -> list:
@@ -150,6 +154,9 @@ class Result:
             )
         if not self.unscannable:
             return ""
+        if self.unread:
+            return "letter(s) not read as Greek: " + ", ".join(
+                f"U+{ord(ch):04X}" for ch in self.unread)
         plain = len(self.plain_weights)
         if plain < MIN_SYLLABLES:
             return f"only {plain} syllables; the shortest hexameter has {MIN_SYLLABLES}"
@@ -184,8 +191,9 @@ def scan(line: str, synizesis: str = "minimal") -> Result:
         raise ValueError(f"synizesis must be one of {SYNIZESIS_MODES}, not {synizesis!r}")
 
     sites = capped_sites(line)
-    if sites > MAX_SYNIZESIS_SITES:
-        return Result(line, [], weights_for(syllabify(line)), sites)
+    unread = unread_letters(line)
+    if unread or sites > MAX_SYNIZESIS_SITES:
+        return Result(line, [], weights_for(syllabify(line)), sites, unread)
 
     readings_by_merges: dict[int, list[Reading]] = {}
     plain_weights: list[str] = []

@@ -22,7 +22,7 @@ CREST_GOLD.md                  the research design this repository is the instru
 ## Running it
 
 ```bash
-python -m pytest        # 120 tests, no dependencies beyond pytest
+python -m pytest        # 196 tests, no dependencies beyond pytest
 python verify_all.py    # the gate; --write rewrites the README table
 PYTHONPATH=src python -m greekscan corpus/sample.txt
 ```

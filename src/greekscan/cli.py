@@ -20,7 +20,9 @@ from .quantity import render
 
 def _read_lines(path: str) -> list[str]:
     if path == "-":
-        data = sys.stdin.read()
+        # Bytes, because sys.stdin decodes with the console's encoding, and the
+        # input is UTF-8 wherever it comes from.
+        data = sys.stdin.buffer.read().decode("utf-8")
     else:
         with open(path, encoding="utf-8") as handle:
             data = handle.read()
