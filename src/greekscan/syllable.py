@@ -10,7 +10,8 @@ rather than resolved:
 
   * a stop followed by a liquid may be read as a cluster that closes the
     preceding syllable or as a single onset that leaves it open, and Homer does
-    both. That syllable is marked `optionally_closed`.
+    both. That syllable is marked `optionally_closed`. When a word ends between
+    the two there is no choice, and the stop closes the syllable.
   * two adjacent vowels inside a word that are not a diphthong may be run
     together into one long syllable - synizesis, as in Πηληϊάδεω, whose -εω is
     one syllable in Iliad 1.1. Since the spelling never marks it, the line is
@@ -70,6 +71,8 @@ def _is_muta_cum_liquida(run: list[Letter]) -> bool:
         and run[0].char in STOPS
         and run[1].char in LIQUIDS
         and run[0].char not in DOUBLE_CONSONANTS
+        # In different words they are not a cluster: ἐκ λόγου is ἐκ.λό.γου.
+        and not run[0].word_final
     )
 
 

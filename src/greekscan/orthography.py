@@ -5,6 +5,8 @@ that cannot change syllable weight while keeping the diacritics that can:
 the iota subscript and circumflex, which mark a long vowel; a macron or breve,
 where an editor has supplied the length outright; and the diaeresis, which
 states that two vowels are *not* a diphthong and so changes the syllable count.
+An accent or breathing says the same when it stands on the first of the two,
+because Greek writes both on the second vowel of a diphthong: ὀιστός is ὀϊστός.
 
 Everything here is deliberately conservative. Where a decision belongs to the
 metre rather than to the spelling - whether a dichronon is long, whether a stop
@@ -25,6 +27,8 @@ BREVE = "̆"
 DIAERESIS = "̈"
 CIRCUMFLEXES = frozenset({"\u0302", "\u0342"})
 KEPT_MARKS = frozenset({YPOGEGRAMMENI, MACRON, BREVE, DIAERESIS}) | CIRCUMFLEXES
+#: Grave, acute, smooth and rough breathing. Only where they stand matters.
+ACCENTS_AND_BREATHINGS = frozenset({"\u0300", "\u0301", "\u0313", "\u0314"})
 
 VOWELS = frozenset("αεηιουω")
 
@@ -44,15 +48,20 @@ DOUBLE_CONSONANTS = frozenset("ζξψ")
 STOPS = frozenset("βγδκπτθφχ")
 LIQUIDS = frozenset("λρ")
 
+#: Final and lunate sigma, and the symbol code points some editions and fonts use.
+VARIANT_FORMS = str.maketrans("ςϲϐϑϕϖϰϱ", "σσβθφπκρ")
+
 
 class Letter:
     """One sound, carrying the length information its spelling actually gives."""
 
-    __slots__ = ("char", "marks", "word_final", "word_initial")
+    __slots__ = ("char", "marks", "accented", "word_final", "word_initial")
 
     def __init__(self, char: str) -> None:
         self.char = char
         self.marks = ""
+        #: Carries an accent or breathing of its own.
+        self.accented = False
         self.word_final = False
         self.word_initial = False
 
@@ -85,6 +94,24 @@ class Letter:
         return f"Letter({self.char!r}, marks={self.marks.encode('unicode_escape')!r})"
 
 
+def _sounds(text: str) -> str:
+    """Lower case, one code point per letter, marks split off."""
+    return unicodedata.normalize("NFD", text.lower()).translate(VARIANT_FORMS)
+
+
+def unread_letters(text: str) -> list[str]:
+    """The letters in a line that are not Greek letters this module knows.
+
+    A Latin `o` typed for an omicron, or a digamma. Dropping one takes a sound
+    out of the line without a trace, so `scan` refuses the line instead.
+    Modifier letters are left out: U+02BC is an apostrophe.
+    """
+    return sorted({
+        ch for ch in _sounds(text)
+        if unicodedata.category(ch) in ("Ll", "Lo") and ch not in VOWELS | CONSONANTS
+    })
+
+
 def letters(text: str) -> list[Letter]:
     """Split a line into Letters: Greek sounds only, in order.
 
@@ -95,13 +122,13 @@ def letters(text: str) -> list[Letter]:
     """
     out: list[Letter] = []
     at_word_start = True
-    for ch in unicodedata.normalize("NFD", text.lower()):
+    for ch in _sounds(text):
         if unicodedata.combining(ch):
             if out and ch in KEPT_MARKS:
                 out[-1].marks += ch
+            if out and ch in ACCENTS_AND_BREATHINGS:
+                out[-1].accented = True
             continue
-        if ch == "ς":
-            ch = "σ"
         if ch in VOWELS or ch in CONSONANTS:
             letter = Letter(ch)
             letter.word_initial = at_word_start
@@ -124,11 +151,13 @@ def letters(text: str) -> list[Letter]:
 def is_diphthong(first: Letter, second: Letter) -> bool:
     """Whether two adjacent vowels form one heavy nucleus.
 
-    A diaeresis on the second vowel, or an explicit length mark on the first,
-    says the editor read them apart.
+    A diaeresis on the second vowel, or an accent, breathing or explicit length
+    mark on the first, says the editor read them apart.
     """
     if not (first.is_vowel and second.is_vowel) or first.word_final:
         return False
-    if second.blocks_diphthong or first.explicitly_long or first.explicitly_short:
+    if second.blocks_diphthong or first.accented:
+        return False
+    if first.explicitly_long or first.explicitly_short:
         return False
     return (first.char + second.char) in DIPHTHONGS

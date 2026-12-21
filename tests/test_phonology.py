@@ -33,6 +33,11 @@ class TestLetters:
         # An apostrophe means the vowel is not there to be counted.
         assert [l.char for l in letters("ἄλγε' ἔθηκε")][:4] == ["α", "λ", "γ", "ε"]
 
+    @pytest.mark.parametrize("variant, plain", list(zip("ϲϐϑϕϖϰϱ", "σβθφπκρ")))
+    def test_the_other_code_points_for_a_letter_are_that_letter(self, variant, plain):
+        # Lunate sigma and the curled forms are what some editions print.
+        assert [l.char for l in letters(f"ο{variant}ο")] == ["ο", plain, "ο"]
+
     def test_iota_subscript_survives_as_a_length_mark(self):
         (vowel,) = [l for l in letters("ᾳ") if l.is_vowel]
         assert vowel.explicitly_long
@@ -52,6 +57,18 @@ class TestDiphthongs:
     def test_a_diaeresis_breaks_the_pair(self):
         seq = letters("οϊ")
         assert not is_diphthong(seq[0], seq[1])
+
+    @pytest.mark.parametrize("word", ("ὀιστός", "ἀίω", "πάις", "ἐύς", "ἀυτή"))
+    def test_an_accent_or_breathing_on_the_first_vowel_keeps_the_pair_apart(self, word):
+        # Greek writes both on the second vowel of a diphthong (οἰστός, παῖς,
+        # αὐτή), so on the first they say the same as a diaeresis: ὀϊστός.
+        first = next(i for i, l in enumerate(letters(word)) if l.is_vowel)
+        assert not is_diphthong(*letters(word)[first:first + 2])
+
+    @pytest.mark.parametrize("word", ("οἰστός", "παῖς", "αὐτή", "εὖ", "Αἴας", "υἱός"))
+    def test_on_the_second_vowel_they_leave_the_diphthong_alone(self, word):
+        first = next(i for i, l in enumerate(letters(word)) if l.is_vowel)
+        assert is_diphthong(*letters(word)[first:first + 2])
 
     def test_a_pair_that_is_not_a_diphthong_stays_apart(self):
         seq = letters("ωε")
@@ -76,6 +93,16 @@ class TestSyllabification:
     def test_stop_plus_liquid_is_left_undecided(self):
         syllables = syllabify("επρω")
         assert syllables[0].optionally_closed
+
+    @pytest.mark.parametrize("words", ("ἐκ λόγου", "ἐκ ῥοῆς"))
+    def test_a_stop_and_a_liquid_in_different_words_always_close(self, words):
+        # The choice exists only inside one word: ἐκ λόγου is ἐκ.λό.γου.
+        first = syllabify(words)[0]
+        assert first.closed and not first.optionally_closed
+        assert weight(first) == HEAVY
+
+    def test_a_stop_and_a_liquid_that_open_a_word_are_still_undecided(self):
+        assert syllabify("τε κρατος")[0].optionally_closed
 
     def test_a_long_vowel_before_a_vowel_is_open_to_correption(self):
         syllables = syllabify("τω ετε")

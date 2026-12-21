@@ -98,6 +98,37 @@ class TestScanning:
         assert scansions([HEAVY] * 18) == []
 
 
+class TestAWrongCertificateIsNotIssued:
+    """Each of these lines used to come back `unique` with the wrong feet."""
+
+    @pytest.mark.parametrize("arrows", ("ὀϊστοὶ", "ὀιστοὶ"))
+    def test_the_breathing_says_what_the_diaeresis_says(self, arrows):
+        # Iliad 1.46. Without the diaeresis it was certified as SSDSD.
+        result = scan(f"ἔκλαγξαν δ᾽ ἄρ᾽ {arrows} ἐπ᾽ ὤμων χωομένοιο")
+        assert result.unique and result.feet() == "SDDSD|"
+
+    def test_a_lunate_sigma_is_a_sigma(self):
+        # Iliad 1.5. With lunate sigmas it was certified as SDSDD.
+        line = "οἰωνοῖσί τε πᾶσι, Διὸς δ᾽ ἐτελείετο βουλή,"
+        lunate = line.replace("σ", "ϲ").replace("ς", "ϲ")
+        assert scan(line).feet() == scan(lunate).feet() == "SDDDD|"
+
+    def test_a_syllable_closed_across_a_word_boundary_cannot_be_light(self):
+        line = "τω τε τεκ λω τετε τωτετε τωτετε τωτετε τωτε"
+        assert scan(line).unscannable
+
+    @pytest.mark.parametrize("stray", ("o", "ϝ"))
+    def test_a_letter_it_cannot_read_is_named_rather_than_dropped(self, stray):
+        # A Latin o for an omicron took a syllable out and still certified.
+        result = scan(f"οἰωνοῖσί τε πᾶσι, Διὸς δ᾽ ἐτελείετ{stray} βουλή,")
+        assert result.unscannable
+        assert f"U+{ord(stray):04X}" in result.reason
+
+    def test_punctuation_and_apostrophes_are_not_strays(self):
+        for mark in ("'", "’", "᾽", "ʼ", "—", "·", "“", "1"):
+            assert scan(synthetic([True] * 5) + mark).unique, mark
+
+
 class TestRoundTrip:
     @pytest.mark.parametrize("dactyls", product((True, False), repeat=5))
     @pytest.mark.parametrize("final_heavy", (True, False))

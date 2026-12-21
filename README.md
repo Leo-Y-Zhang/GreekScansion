@@ -49,7 +49,8 @@ forward as "either", for the metre to resolve:
 - **the dichrona.** α, ι and υ are written the same long or short. `ε`/`ο` are
   always short and `η`/`ω` always long, so those are decided.
 - **stop plus liquid** (*muta cum liquida*). The cluster may close the syllable
-  before it or belong wholly to the next onset, and Homer does both.
+  before it or belong wholly to the next onset, and Homer does both. When a word
+  ends between the two (`ἐκ λόγου`) there is no choice: the stop closes it.
 - **epic correption.** A long vowel ending a word before another vowel may
   shorten.
 
@@ -98,6 +99,7 @@ right answer.
 ## Using it
 
 ```bash
+python -m pip install -e .
 python -m greekscan corpus/sample.txt              # default: minimal
 python -m greekscan corpus/sample.txt --synizesis never
 python -m greekscan corpus/sample.txt --only unscannable
@@ -109,11 +111,17 @@ is a comment. Output is ASCII (`-` heavy, `u` light, `?` undecided) because a
 Windows console is cp1252 and raises on Greek; `--greek` adds the text when the
 console can take it.
 
-Acute and grave accents and breathings are discarded; a circumflex marks a long
-vowel, and a diaeresis prevents a diphthong. The iota subscript is kept — it
-marks a long vowel. A macron or breve is honoured where an editor supplied one.
-Written elision (`μυρί'`) is handled, because the vowel is simply not there to
-count.
+A diaeresis prevents a diphthong, and so does an accent or breathing on the
+first of the two vowels, since Greek writes both on the second: `ὀιστός` is read
+like `ὀϊστός`. Acute and grave accents and breathings are otherwise discarded; a
+circumflex marks a long vowel. The iota subscript is kept — it marks a long
+vowel; an iota adscript (`τῶι`) is read as a vowel of its own. A macron or breve
+is honoured where an editor supplied one. Written elision (`μυρί'`) is handled,
+because the vowel is simply not there to count.
+
+Lunate sigma and the curled forms (`ϲ`, `ϐ`, `ϑ`, `ϕ`) are read as the letters
+they are. A letter the scanner does not know, such as a Latin `o` typed for an
+omicron or a digamma, makes the line `unscannable` and is named in the output.
 
 ## What is not verified
 
