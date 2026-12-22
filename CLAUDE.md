@@ -16,7 +16,7 @@ src/greekscan/metre.py         the 32-pattern grammar and the search over readin
 src/greekscan/cli.py           CLI; ASCII output, because a Windows console is cp1252
 verify_all.py                  the gate: re-derives the README's table
 corpus/sample.txt              three epic openings
-CREST_GOLD.md                  the research design this repository is the instrument for
+STUDY.md                       the planned study this repository is the instrument for
 ```
 
 ## Running it

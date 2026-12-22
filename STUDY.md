@@ -1,4 +1,6 @@
-# CREST Gold project design
+# A planned study: how much does the metre decide?
+
+Not run yet. The questions and the thresholds are written down first.
 
 **The question.** *Where does the ambiguity in Greek hexameter actually lie —
 and how much of a line can the metre decide on its own, with no lexicon and no
@@ -27,9 +29,8 @@ syllable, and whether two vowels ran together. The scanner becomes a way of
 
 ## Method
 
-The instrument is this repository, and it already works: 120 tests, a gate that
-re-derives the README's figures, no dependencies. The project is the study, not
-the plumbing — which is what keeps 70 hours going into findings.
+The instrument is this repository: a tested scanner with no dependencies, and a
+gate that re-derives the README's figures.
 
 1. **Assemble a corpus** of hexameter from public-domain editions, large enough
    to say something (target: several thousand lines across Homer, Hesiod and
@@ -64,60 +65,8 @@ Recorded now so the result cannot be fitted to them afterwards.
 A result that contradicts any row is more interesting than one that confirms
 it, and will be reported as it stands.
 
-## How the work divides between two students
+## What it should end in
 
-CREST assesses each student's own contribution, so the split has to be real,
-not a label on shared work. These two halves meet at one interface — the
-sequence of syllable weights — and each can be judged alone.
-
-**Student A — the phonology and the engine.**
-Owns `orthography.py`, `syllable.py`, `quantity.py`: reading Greek as sound,
-syllabifying the line, deciding weight and, more importantly, deciding what
-*cannot* be decided. Owns the synizesis search and the policies. Their case is
-made by the rule-level tests and by the classification of the unscannable tail
-— every class of failure is a question about the phonology.
-
-**Student B — the metre, the measurement and the analysis.**
-Owns `metre.py`, the corpus and its provenance, the pre-registration, the
-statistics and the inversion step. Their case is made by the grammar tests, by
-`TestTheCheckerActuallyChecks` (which deliberately corrupts correct input to
-prove the checker discriminates), by `verify_all.py`, and by the write-up.
-
-Both students keep their own log of hypotheses, dead ends and decisions. The
-dead ends matter: CREST Gold asks for evidence of a *process*, and a project
-with no abandoned approach in it does not look like research.
-
-## Rough shape of 70 hours each
-
-| | A | B |
-| --- | --- | --- |
-| Reading round the problem; metre and phonology from the grammars | 10 | 8 |
-| Corpus assembly and provenance | 4 | 12 |
-| Engine work: rules, synizesis, edge cases | 22 | 4 |
-| Tests, including the adversarial ones | 10 | 10 |
-| Pre-registration and statistics | 3 | 14 |
-| Classifying the unscannable tail | 12 | 6 |
-| Write-up, figures, peer review | 9 | 16 |
-
-## What has to happen before any of it counts
-
-- **A mentor.** Gold expects a professional or academic supervisor, and that is
-  the critical path: get a written yes early. A classicist and a computer
-  scientist are both plausible, and a classicist is the harder ask.
-- **Pay before assessment.** CREST has no submission deadline — it is rolling —
-  but the fee must have cleared before assessment begins, and assessment then
-  takes 2–6 weeks. As of 2 October 2026 the UK Gold fee is £30 + VAT, about £36
-  per student.
-- **Disclose the AI assistance.** It is disclosed in the README and must be
-  disclosed in the entry. CREST wants student-led work, and "we built the
-  instrument and then designed and ran the study" is exactly that — but the
-  claim has to be true, so the log of decisions is what backs it.
-
-## Destination
-
-A public repository and a short write-up reporting, for a few thousand lines of
+A short write-up in this repository reporting, for a few thousand lines of
 hexameter, how much of the metre decides itself — with the unscannable tail
 classified rather than discarded.
-
-That one sentence is the test of whether the project is worth the hours. If the
-write-up cannot be stated in it, the scope is wrong.
