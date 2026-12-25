@@ -8,9 +8,7 @@ version = "0.1.0"
 description = "Scans Classical Greek dactylic hexameter and reports only what the metre itself settles."
 readme = "README.md"
 requires-python = ">=3.10"
-# The licence is bespoke and source-available; point at the file rather than
-# naming an SPDX identifier that would be wrong.
-license = { file = "LICENSE" }
+license = { text = "Apache-2.0" }
 authors = [{ name = "Leo Y. Zhang" }]
 keywords = ["classics", "greek", "metre", "scansion", "hexameter"]
 dependencies = []
