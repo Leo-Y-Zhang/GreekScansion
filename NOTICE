@@ -1,0 +1,10 @@
+GreekScansion - scans Greek dactylic hexameter
+Copyright 2026 Leo Y. Zhang
+
+Licensed under the Apache License, Version 2.0. See LICENSE.
+
+Not covered: the typefaces embedded in the pictures in `docs/media/` (Newsreader,
+Copyright 2020 The Newsreader Project Authors; IBM Plex Mono, Copyright 2017 IBM
+Corp. with Reserved Font Name "Plex"; Noto Serif, Copyright 2022 The
+Noto Project Authors).
+They are under the SIL Open Font License 1.1 <https://openfontlicense.org>.

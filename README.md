@@ -3,7 +3,7 @@
 [![tests](https://github.com/Leo-Y-Zhang/GreekScansion/actions/workflows/ci.yml/badge.svg)](https://github.com/Leo-Y-Zhang/GreekScansion/actions/workflows/ci.yml)
 [![python](https://img.shields.io/badge/python-3.10%2B-blue)](https://www.python.org/downloads/)
 [![dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)](pyproject.toml)
-[![licence](https://img.shields.io/badge/licence-proprietary%20source--available-lightgrey)](LICENSE)
+[![licence](https://img.shields.io/badge/licence-Apache--2.0-lightgrey)](LICENSE)
 
 Scans Classical Greek dactylic hexameter, and reports **only what the metre
 itself settles**.
