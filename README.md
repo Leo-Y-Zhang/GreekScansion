@@ -129,6 +129,10 @@ omicron or a digamma, makes the line `unscannable` and is named in the output.
   lines; where the output is compared to anything, it is compared to the metre,
   not to an edition. The three corpus lines are quoted from memory of standard
   texts and should be checked against an edition before being relied on.
+- **A certificate is only as good as the rules here, and one rule is too strict.**
+  Homer lets a short vowel stay light before `Ζάκυνθος` and `Σκάμανδρος`; this
+  scanner always counts it as heavy. *Odyssey* 9.24 therefore comes out `unique`
+  with a synizesis (`-ηε-`) that is not there.
 - **Unwritten synizesis is a search, not knowledge.** `minimal` is a policy,
   not a linguistic result.
 - **Only dactylic hexameter.** No elegiac couplet, no lyric metres, no iambics.
