@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import sys
+from collections import Counter
 
 from .metre import SYNIZESIS_MODES, scan_all
 from .quantity import render
@@ -40,7 +41,7 @@ def main(argv: list[str] | None = None) -> int:
                         help="print only lines with this verdict")
     parser.add_argument("--quiet", action="store_true", help="print the summary alone")
     parser.add_argument("--synizesis", choices=SYNIZESIS_MODES, default="minimal",
-                        help="how freely two vowels may be run together (default: minimal)")
+                        help="how far a reading may leave the spelling (default: minimal)")
     args = parser.parse_args(argv)
 
     results = scan_all(_read_lines(args.path), args.synizesis)
@@ -54,8 +55,8 @@ def main(argv: list[str] | None = None) -> int:
         if args.quiet or (args.only and result.verdict != args.only):
             continue
         detail = result.feet() if result.unique else result.reason or f"{len(result.candidates)} readings"
-        if result.synizesis:
-            detail += f"  [synizesis x{len(result.synizesis)}]"
+        for name, times in Counter(name for name, _ in result.departures).items():
+            detail += f"  [{name} x{times}]"
         line = f"{index:>4}  {result.verdict:<11} {render(result.weights):<18} {detail}"
         if args.greek:
             line += "  " + result.line

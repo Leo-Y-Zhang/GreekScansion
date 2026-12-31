@@ -8,3 +8,7 @@ Copyright 2020 The Newsreader Project Authors; IBM Plex Mono, Copyright 2017 IBM
 Corp. with Reserved Font Name "Plex"; Noto Serif, Copyright 2022 The
 Noto Project Authors).
 They are under the SIL Open Font License 1.1 <https://openfontlicense.org>.
+
+Not covered either: `corpus/iliad.tsv` and `corpus/works-and-days.tsv`, the metre of
+both poems as scanned by David Chamberlain, <https://hypotactic.com>, under CC BY 4.0
+<https://creativecommons.org/licenses/by/4.0/>. The head of each file says what was changed.

@@ -22,6 +22,7 @@ from __future__ import annotations
 
 from itertools import product
 
+from .licence import LENGTHENED, SYNIZESIS, licences
 from .orthography import unread_letters
 from .quantity import EITHER, HEAVY, LIGHT, weights_for
 from .syllable import MAX_SYNIZESIS_SITES, Syllable, capped_sites, syllabify, variants
@@ -57,27 +58,46 @@ def _compatible(observed: str, required: str) -> bool:
     return observed == EITHER or required == EITHER or observed == required
 
 
+def _departures(pattern, line_weights: list[str], offers: list[str | None]) -> dict[int, str] | None:
+    """The licences a pattern needs, by syllable, or None when it does not fit."""
+    if sum(map(len, pattern)) != len(line_weights):
+        return None
+    slots = [(slot, place == 0) for foot in pattern for place, slot in enumerate(foot)]
+    needed = {}
+    for index, (observed, offer, (required, opens_foot)) in enumerate(
+        zip(line_weights, offers, slots)
+    ):
+        if _compatible(observed, required):
+            continue
+        # Only the syllable that opens a foot is lengthened.
+        if offer is None or (offer == LENGTHENED and not opens_foot):
+            return None
+        needed[index] = offer
+    return needed
+
+
 def scansions(line_weights: list[str]) -> list[tuple[tuple[str, ...], ...]]:
     """Every foot pattern consistent with one sequence of syllable weights."""
-    found = []
-    for pattern in foot_patterns():
-        flat = [slot for foot in pattern for slot in foot]
-        if len(flat) != len(line_weights):
-            continue
-        if all(_compatible(o, r) for o, r in zip(line_weights, flat)):
-            found.append(pattern)
-    return found
+    nothing = [None] * len(line_weights)
+    return [p for p in foot_patterns() if _departures(p, line_weights, nothing) is not None]
 
 
 class Reading:
     """One complete account of a line: how it divides, and how it scans."""
 
-    __slots__ = ("syllables", "weights", "pattern")
+    __slots__ = ("syllables", "weights", "pattern", "licensed")
 
-    def __init__(self, syllables: list[Syllable], line_weights: list[str], pattern) -> None:
+    def __init__(self, syllables: list[Syllable], line_weights: list[str], pattern,
+                 licensed: dict[int, str]) -> None:
         self.syllables = syllables
-        self.weights = line_weights
+        #: As this reading takes them: a licensed syllable has its other weight.
+        self.weights = [
+            {HEAVY: LIGHT, LIGHT: HEAVY}[w] if i in licensed else w
+            for i, w in enumerate(line_weights)
+        ]
         self.pattern = pattern
+        #: Syllable index -> the licence it needs (see `licence`).
+        self.licensed = licensed
 
     @property
     def feet(self) -> str:
@@ -87,6 +107,15 @@ class Reading:
     def synizesis(self) -> list[str]:
         """The syllables in this reading that exist by synizesis."""
         return [s.text for s in self.syllables if s.synizesis]
+
+    @property
+    def departures(self) -> list[tuple[str, str]]:
+        """Every place this reading leaves the spelling: (licence, syllable)."""
+        return [
+            (SYNIZESIS if s.synizesis else self.licensed[i], s.text)
+            for i, s in enumerate(self.syllables)
+            if s.synizesis or i in self.licensed
+        ]
 
 
 class Result:
@@ -145,6 +174,11 @@ class Result:
         return self.readings[0].synizesis if self.unique else []
 
     @property
+    def departures(self) -> list[tuple[str, str]]:
+        """What the unique reading needs beyond the spelling; usually nothing."""
+        return self.readings[0].departures if self.unique else []
+
+    @property
     def reason(self) -> str:
         """Why a line failed or was not searched, as far as can be told cheaply."""
         if self.search_incomplete:
@@ -172,50 +206,53 @@ class Result:
         return self.readings[0].feet if self.unique else ""
 
 
-#: How freely synizesis may be invoked.
+#: How far a reading may leave the spelling.
 #:
-#: "never"   - the spelling is taken at face value. Lines needing synizesis are
-#:             reported unscannable, which is the honest answer about *this*
-#:             scanner rather than about the text.
+#: "never"   - not at all. A line that needs a licence is reported unscannable,
+#:             which is the honest answer about *this* scanner rather than about
+#:             the text.
 #: "minimal" - the default, and what an editor does: prefer the plain reading,
-#:             and run vowels together only where the metre leaves no choice,
-#:             using as few merges as will work.
-#: "always"  - every reading at once. Raises how many lines scan at all, and
-#:             lowers how many scan uniquely; the README reports both.
+#:             and where it gives no hexameter, take the fewest departures that
+#:             do. Synizesis and the licences in `licence` count alike, so a
+#:             line that two of them would each mend is ambiguous.
+#: "always"  - every synizesis at once, needed or not, and no other licence. The
+#:             control: it shows what certificates cost when nothing is held back.
 SYNIZESIS_MODES = ("never", "minimal", "always")
 
 
 def scan(line: str, synizesis: str = "minimal") -> Result:
-    """Scan one line over the readings the chosen synizesis policy allows."""
+    """Scan one line over the readings the chosen policy allows."""
     if synizesis not in SYNIZESIS_MODES:
         raise ValueError(f"synizesis must be one of {SYNIZESIS_MODES}, not {synizesis!r}")
 
     sites = capped_sites(line)
     unread = unread_letters(line)
+    plain_weights = weights_for(syllabify(line))
     if unread or sites > MAX_SYNIZESIS_SITES:
-        return Result(line, [], weights_for(syllabify(line)), sites, unread)
+        return Result(line, [], plain_weights, sites, unread)
 
-    readings_by_merges: dict[int, list[Reading]] = {}
-    plain_weights: list[str] = []
-    for index, syllables in enumerate(variants(line)):
+    readings_by_cost: dict[int, list[Reading]] = {}
+    for syllables in variants(line, range(MIN_SYLLABLES, MAX_SYLLABLES + 1)):
         merges = sum(1 for s in syllables if s.synizesis)
-        if index == 0:
-            plain_weights = weights_for(syllables)
-        if synizesis == "never" and merges:
+        if merges and synizesis == "never":
             continue
         line_weights = weights_for(syllables)
-        for pattern in scansions(line_weights):
-            readings_by_merges.setdefault(merges, []).append(
-                Reading(syllables, line_weights, pattern)
-            )
+        offers = [None] * len(syllables)
+        if synizesis == "minimal":
+            offers = licences(syllables, line_weights)
+        for pattern in foot_patterns():
+            licensed = _departures(pattern, line_weights, offers)
+            if licensed is not None:
+                readings_by_cost.setdefault(merges + len(licensed), []).append(
+                    Reading(syllables, line_weights, pattern, licensed)
+                )
 
-    if synizesis == "minimal" and readings_by_merges:
-        # Take only the cheapest repair that works, so a line that scans
-        # without synizesis is never made ambiguous by offering it one.
-        fewest = min(readings_by_merges)
-        readings = readings_by_merges[fewest]
+    if synizesis == "minimal" and readings_by_cost:
+        # Only the cheapest repair that works, so a line that scans as it is
+        # spelled is never made ambiguous by being offered a licence.
+        readings = readings_by_cost[min(readings_by_cost)]
     else:
-        readings = [r for _, group in sorted(readings_by_merges.items()) for r in group]
+        readings = [r for _, group in sorted(readings_by_cost.items()) for r in group]
 
     return Result(line, readings, plain_weights, sites)
 

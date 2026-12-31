@@ -165,8 +165,12 @@ def syllabify(line: str) -> list[Syllable]:
     return _build(seq, _nuclei(seq), frozenset())
 
 
-def variants(line: str) -> list[list[Syllable]]:
-    """Every reading, plainest first; raise ValueError above the site limit."""
+def variants(line: str, lengths: range | None = None) -> list[list[Syllable]]:
+    """Every reading, plainest first; raise ValueError above the site limit.
+
+    `lengths` keeps only the readings with that many syllables. Each merge
+    removes one, so the others are never built.
+    """
     seq = letters(line)
     base = _nuclei(seq)
     sites = synizesis_sites(seq, base)
@@ -175,7 +179,8 @@ def variants(line: str) -> list[list[Syllable]]:
 
     subsets = []
     for size in range(len(sites) + 1):
-        subsets.extend(combinations(sites, size))
+        if lengths is None or len(base) - size in lengths:
+            subsets.extend(combinations(sites, size))
 
     readings = []
     seen: set[tuple] = set()

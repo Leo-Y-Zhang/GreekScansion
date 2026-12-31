@@ -23,6 +23,10 @@ either satisfies that grammar at every position or it does not. When exactly
 one reading of a line fits, **the line has scanned itself**, and that reading
 is a certificate: no published scansion is required to confirm it.
 
+How good is such a certificate? Set against a scholar's own scansion of the
+*Iliad*, 15,691 lines, the program certifies 14,811 from the spelling alone and
+differs from him in 10 ([the comparison](#against-a-scholars-scansion)).
+
 The program reports these outcomes:
 
 | verdict | meaning |
@@ -61,21 +65,30 @@ syllable, and nothing in the spelling says so. The scanner therefore
 enumerates every non-overlapping subset of candidate synizesis sites up to a
 limit of 16 sites (at most 65,536 subsets), and searches the resulting readings
 under one of three policies; above the limit it reports `search incomplete`
-instead of attempting enumeration:
+instead of attempting enumeration.
+
+Homer leaves the spelling in three more ways, and each changes one weight
+(`src/greekscan/licence.py`). A short syllable ending a word is **lengthened** at
+the start of a foot (`ὑπὸ λιπαροῖσιν`). An **initial cluster**, `ζ` or `σκ`, leaves
+the short vowel before it light (`ὑλήεσσα Ζάκυνθος`). A long vowel before another
+vowel inside a word is **shortened** (`υἱός`).
 
 - `never` — take the spelling at face value.
-- `minimal` (default) — what an editor does: prefer the plain reading, and run
-  vowels together only where the metre leaves no choice, using as few merges as
-  will work.
-- `always` — every reading at once.
+- `minimal` (default) — what an editor does: prefer the plain reading, and where
+  it gives no hexameter, take the fewest departures that do. Synizesis and the
+  three licences count alike, so a line that two of them would each mend is
+  `ambiguous`.
+- `always` — every synizesis at once, needed or not, and no other licence: the
+  control.
 
-The point of `minimal` is that it never spends a merge it does not need, so a
-line that already scans is not made ambiguous by being offered one.
+The point of `minimal` is that it never spends a departure it does not need, so a
+line that already scans is not made ambiguous by being offered one. A `unique`
+line that needed one says which, `[lengthened x1]`.
 
 ## The measurement
 
-Three openings of Greek epic, in `corpus/sample.txt`. Recomputed by
-`verify_all.py`, which CI runs, so this table cannot drift from the code:
+Three openings of Greek epic, in `corpus/sample.txt`. This table and the next are
+recomputed by `verify_all.py`, which CI runs, so they cannot drift from the code:
 
 <!-- MEASURED:BEGIN -->
 | synizesis | lines | unique | ambiguous | unscannable |
@@ -95,6 +108,38 @@ a certificate: *Iliad* 1.2 drops from one reading to two.
 That is the honest shape of the problem. Coverage and determinacy pull against
 each other, and `minimal` is a defensible point between them rather than the
 right answer.
+
+## Against a scholar's scansion
+
+David Chamberlain has published the quantity of every syllable of Homer and Hesiod at
+[hypotactic.com](https://hypotactic.com). `verify_all.py` scans the same text and
+sets the feet of every certificate against his. "Wrong" means that they differ.
+
+<!-- READER:BEGIN -->
+| poem | synizesis | lines | unique as spelled | of these wrong | unique with a departure | of these wrong | ambiguous | unscannable |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| *Iliad* | `never` | 15691 | 14811 | 10 | 0 | 0 | 81 | 799 |
+| *Iliad* | `minimal` | 15691 | 14811 | 10 | 601 | 2 | 211 | 68 |
+| *Iliad* | `always` | 15691 | 6420 | 3 | 107 | 37 | 8640 | 524 |
+| *Works and Days* | `never` | 826 | 786 | 3 | 0 | 0 | 3 | 37 |
+| *Works and Days* | `minimal` | 826 | 786 | 3 | 31 | 1 | 7 | 2 |
+| *Works and Days* | `always` | 826 | 355 | 0 | 9 | 4 | 448 | 14 |
+<!-- READER:END -->
+
+Three things to read from it:
+
+- **The metre decides far more than expected.** [STUDY.md](STUDY.md) predicted, before
+  any of this was run, that fewer than half of the lines would certify themselves.
+  On the *Iliad* it is 94 in 100 without leaving the spelling at all.
+- **The comparison found a fault.** This program used to offer synizesis and no
+  other licence, and 69 of its 220 *Iliad* certificates with a synizesis were wrong:
+  a lengthened syllable was explained as two vowels run together. With all four
+  weighed alike it certifies 601 such lines, and 2 are wrong. *Works and Days* was
+  not looked at while the licences were written.
+- **What is left is mostly not the metre's to settle.** The spelling as it stands can
+  make a legal hexameter that is not the poet's: `πλέων` at *Iliad* 10.252 is one
+  syllable for him and two for the program, and 10.402 lacks a diaeresis in
+  this text. `python verify_all.py --wrong` prints them all.
 
 ## Using it
 
@@ -121,23 +166,23 @@ because the vowel is simply not there to count.
 
 Lunate sigma and the curled forms (`ϲ`, `ϐ`, `ϑ`, `ϕ`) are read as the letters
 they are. A letter the scanner does not know, such as a Latin `o` typed for an
-omicron or a digamma, makes the line `unscannable` and is named in the output.
+omicron or a digamma, makes the line `unscannable` and is named in the output. An
+editor's brackets and daggers inside a word are passed over.
 
 ## What is not verified
 
-- **No claim about any published scansion.** The tests are rules and synthetic
-  lines; where the output is compared to anything, it is compared to the metre,
-  not to an edition. The three corpus lines are quoted from memory of standard
-  texts and should be checked against an edition before being relied on.
-- **A certificate is only as good as the rules here, and one rule is too strict.**
-  Homer lets a short vowel stay light before `Ζάκυνθος` and `Σκάμανδρος`; this
-  scanner always counts it as heavy. *Odyssey* 9.24 therefore comes out `unique`
-  with a synizesis (`-ηε-`) that is not there.
+- **A certificate is only as good as the rules and the spelling.** The comparison
+  above says how good that is on one careful text. In a text printed without its
+  diaereses (`Ἀτρείδαο` for `Ἀτρεΐδαο`) more certificates will be wrong, and nothing in
+  the output can show it.
+- **The comparison is of feet, with one scholar.** Where he and the program differ,
+  he is taken to be right.
 - **Unwritten synizesis is a search, not knowledge.** `minimal` is a policy,
   not a linguistic result.
 - **Only dactylic hexameter.** No elegiac couplet, no lyric metres, no iambics.
-- **No crasis across word boundaries**, no unwritten elision, no digamma. Any
-  of those could turn an `unscannable` line into a scannable one.
+- **No crasis across word boundaries**, no unwritten elision, no digamma beyond the
+  lengthening it leaves behind. Any of those could turn an `unscannable` line into
+  a scannable one.
 - **The dichrona are never resolved by lexicon.** A dictionary of vowel lengths
   would collapse much of the ambiguity reported here; this scanner deliberately
   has none, so that every certificate rests on the metre alone.
@@ -146,7 +191,7 @@ omicron or a digamma, makes the line `unscannable` and is named in the output.
 
 ```bash
 python -m pytest        # the suite
-python verify_all.py    # the gate CI runs: re-derives the table above
+python verify_all.py    # the gate CI runs: re-derives both tables, about a minute
 ```
 
 The suite's load-bearing part is `TestTheCheckerActuallyChecks`, which corrupts

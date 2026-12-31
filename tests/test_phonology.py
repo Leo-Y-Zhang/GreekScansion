@@ -54,6 +54,20 @@ class TestDiphthongs:
         seq = letters("οι")
         assert is_diphthong(seq[0], seq[1])
 
+    @pytest.mark.parametrize("pair", ("αι", "αυ", "ει", "ευ", "ηυ", "οι", "ου", "υι"))
+    def test_each_of_the_eight_is_one_heavy_syllable(self, pair):
+        assert weights("τ" + pair + "τω") == [HEAVY, HEAVY]
+
+    def test_omega_upsilon_is_left_out_on_purpose(self):
+        assert len(syllabify("τωυτω")) == 3
+
+    @pytest.mark.parametrize("word", ("κα[ὶ]", "κα(ὶ)", "κα⟨ὶ⟩", "κα\u00adὶ", "κα\u200bὶ", "κα†ὶ"))
+    def test_an_editors_mark_inside_a_word_does_not_split_it(self, word):
+        assert weights(word + " τω") == weights("καὶ τω") == [HEAVY, HEAVY]
+
+    def test_a_dash_between_two_words_does(self):
+        assert len(syllabify("τα—ιτω")) == 3
+
     def test_a_diaeresis_breaks_the_pair(self):
         seq = letters("οϊ")
         assert not is_diphthong(seq[0], seq[1])

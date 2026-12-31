@@ -48,6 +48,10 @@ DOUBLE_CONSONANTS = frozenset("ζξψ")
 STOPS = frozenset("βγδκπτθφχ")
 LIQUIDS = frozenset("λρ")
 
+#: What may stand inside a word without ending it: an apostrophe for a vowel
+#: written away, and the brackets and daggers of an editor.
+INSIDE_A_WORD = frozenset("'’᾽[](){}<>⟨⟩⟦⟧†")
+
 #: Final and lunate sigma, and the symbol code points some editions and fonts use.
 VARIANT_FORMS = str.maketrans("ςϲϐϑϕϖϰϱ", "σσβθφπκρ")
 
@@ -135,13 +139,13 @@ def letters(text: str) -> list[Letter]:
             out.append(letter)
             at_word_start = False
         else:
-            # Whitespace and punctuation end a word; an apostrophe marks
-            # elision and does not, on its own, start a new one.
-            if out and not ch.isspace() and ch not in "'’᾽":
+            # Whitespace and punctuation end a word. A soft hyphen or another
+            # invisible format character (Cf) does not.
+            if ch in INSIDE_A_WORD or unicodedata.category(ch) == "Cf":
+                continue
+            if out:
                 out[-1].word_final = True
             if ch.isspace() or ch in ".,;:!?·":
-                if out:
-                    out[-1].word_final = True
                 at_word_start = True
     if out:
         out[-1].word_final = True

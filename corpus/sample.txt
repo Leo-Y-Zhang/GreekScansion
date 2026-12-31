@@ -1,4 +1,4 @@
-# Sample corpus: three openings of Greek epic that any edition will confirm.
+# Sample corpus: three openings of Greek epic.
 # Homer, Iliad 1.1-1.2
 μῆνιν ἄειδε θεὰ Πηληϊάδεω Ἀχιλῆος
 οὐλομένην, ἣ μυρί' Ἀχαιοῖς ἄλγε' ἔθηκε,
