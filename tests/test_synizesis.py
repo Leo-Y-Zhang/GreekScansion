@@ -109,6 +109,13 @@ class TestPolicy:
         assert result.unique and result.feet() == "SSSSS|"
         assert result.synizesis == ["τεω", "τεω"]
 
+    def test_a_long_line_with_sites_under_the_limit_is_answered_at_once(self):
+        """Only a division into 12 to 17 syllables can scan, so no other is built."""
+        started = perf_counter()
+        assert scan("τεω" * 16 + "τω" * 2000).unscannable
+        assert scan("τεω" * 16).unscannable
+        assert perf_counter() - started < 2.0
+
     def test_an_unknown_mode_is_refused(self):
         with pytest.raises(ValueError):
             scan("τωτετε", synizesis="sometimes")

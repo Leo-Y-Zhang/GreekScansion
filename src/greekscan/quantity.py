@@ -25,7 +25,7 @@ LIGHT = "L"
 EITHER = "E"
 
 
-def _nucleus_is_long(syllable: Syllable) -> bool:
+def vowel_is_long(syllable: Syllable) -> bool:
     # Any multi-letter nucleus is long: a diphthong, or two vowels run together
     # by synizesis.
     if len(syllable.nucleus) >= 2:
@@ -34,7 +34,7 @@ def _nucleus_is_long(syllable: Syllable) -> bool:
     return vowel.char in ALWAYS_LONG or vowel.explicitly_long
 
 
-def _nucleus_is_short(syllable: Syllable) -> bool:
+def vowel_is_short(syllable: Syllable) -> bool:
     if len(syllable.nucleus) >= 2:
         return False
     vowel = syllable.nucleus[0]
@@ -43,7 +43,7 @@ def _nucleus_is_short(syllable: Syllable) -> bool:
 
 def weight(syllable: Syllable) -> str:
     """The weight of one syllable: HEAVY, LIGHT, or EITHER."""
-    long_nucleus = _nucleus_is_long(syllable)
+    long_nucleus = vowel_is_long(syllable)
 
     if syllable.optionally_closed:
         # A long vowel is heavy whether or not the cluster closes the syllable,
@@ -56,7 +56,7 @@ def weight(syllable: Syllable) -> str:
     if long_nucleus:
         return EITHER if syllable.correptable else HEAVY
 
-    if _nucleus_is_short(syllable):
+    if vowel_is_short(syllable):
         return LIGHT
 
     return EITHER  # a dichronon standing open
