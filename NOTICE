@@ -9,6 +9,18 @@ Corp. with Reserved Font Name "Plex"; Noto Serif, Copyright 2022 The
 Noto Project Authors).
 They are under the SIL Open Font License 1.1 <https://openfontlicense.org>.
 
-Not covered either: `corpus/iliad.tsv` and `corpus/works-and-days.tsv`, the metre of
-both poems as scanned by David Chamberlain, <https://hypotactic.com>, under CC BY 4.0
-<https://creativecommons.org/licenses/by/4.0/>. The head of each file says what was changed.
+Not covered either: `corpus/iliad.tsv` and `corpus/works-and-days.tsv`. Each holds the
+work of two others, and as a whole each is given under CC BY-SA 4.0
+<https://creativecommons.org/licenses/by-sa/4.0/>:
+
+- the metre, as scanned by David Chamberlain, <https://hypotactic.com>, under CC BY 4.0
+  <https://creativecommons.org/licenses/by/4.0/>;
+- the Greek text, which his site takes from the editions of the Perseus Digital Library,
+  <https://www.perseus.tufts.edu/>, unless it says otherwise. Perseus gives its texts under
+  CC BY-SA 4.0 at <https://github.com/PerseusDL/canonical-greekLit>. The Iliad there is
+  Homeri Opera, edited by David B. Monro and Thomas W. Allen, Oxford: Clarendon Press,
+  1908-1920 (tlg0012.tlg001.perseus-grc2); it has the same letters in 15,680 of the 15,691
+  lines here. Works and Days (tlg0020.tlg002.perseus-grc2 there) has the same letters in
+  710 of the 826 lines here, so the text here follows another edition in places.
+
+The head of each file says what was changed.

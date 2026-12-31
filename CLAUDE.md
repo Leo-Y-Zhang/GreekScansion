@@ -17,7 +17,7 @@ src/greekscan/cli.py           CLI; ASCII output, because a Windows console is c
 src/greekscan/licence.py       where Homer's metre overrules the spelling, one weight at a time
 verify_all.py                  the gate: re-derives the README's tables
 corpus/sample.txt              three epic openings
-corpus/*.tsv                   two poems with a scholar's feet, CC BY 4.0
+corpus/*.tsv                   two poems with a scholar's feet, CC BY-SA 4.0 (NOTICE)
 STUDY.md                       the planned study this repository is the instrument for
 ```
 

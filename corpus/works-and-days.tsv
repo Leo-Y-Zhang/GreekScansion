@@ -1,5 +1,9 @@
 # Hesiod, Works and Days, with its metre as scanned by David Chamberlain, https://hypotactic.com
-# Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+# The metre: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+# The Greek text: based on the Perseus Digital Library, https://www.perseus.tufts.edu/
+# (tlg0020.tlg002.perseus-grc2 in https://github.com/PerseusDL/canonical-greekLit), CC BY-SA 4.0;
+# it differs from that edition in places.
+# This file as a whole: CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/
 # Taken from https://github.com/Urdatorn/hypotactic (commit 64a900b60c4ce7feec9434ffc8e6d6bb9d1a529e).
 # Changed: the marks on each syllable are reduced to the first five feet, D for a dactyl and S for
 # a spondee. One line whose marks are not a hexameter is left out.

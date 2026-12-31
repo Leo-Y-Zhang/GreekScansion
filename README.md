@@ -113,7 +113,10 @@ right answer.
 
 David Chamberlain has published the quantity of every syllable of Homer and Hesiod at
 [hypotactic.com](https://hypotactic.com). `verify_all.py` scans the same text and
-sets the feet of every certificate against his. "Wrong" means that they differ.
+sets the feet of every certificate against his. "Wrong" means that they differ. The two
+files in `corpus/` hold his feet (CC BY 4.0) and a Greek text based on the
+[Perseus Digital Library](https://www.perseus.tufts.edu/) (CC BY-SA 4.0), so they are
+under CC BY-SA 4.0 and not under the licence of the program; [NOTICE](NOTICE) has the editions.
 
 <!-- READER:BEGIN -->
 | poem | synizesis | lines | unique as spelled | of these wrong | unique with a departure | of these wrong | ambiguous | unscannable |
