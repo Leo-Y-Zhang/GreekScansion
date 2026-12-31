@@ -20,7 +20,9 @@ work of two others, and as a whole each is given under CC BY-SA 4.0
   CC BY-SA 4.0 at <https://github.com/PerseusDL/canonical-greekLit>. The Iliad there is
   Homeri Opera, edited by David B. Monro and Thomas W. Allen, Oxford: Clarendon Press,
   1908-1920 (tlg0012.tlg001.perseus-grc2); it has the same letters in 15,680 of the 15,691
-  lines here. Works and Days (tlg0020.tlg002.perseus-grc2 there) has the same letters in
-  710 of the 826 lines here, so the text here follows another edition in places.
+  lines here. Works and Days there is that of Hesiod, the Homeric Hymns and Homerica,
+  edited by Hugh G. Evelyn-White, Loeb Classical Library, London: William Heinemann and
+  New York: The Macmillan Co., 1914 (tlg0020.tlg002.perseus-grc2); it has the same letters
+  in 710 of the 826 lines here, so the text here differs from it in places.
 
 The head of each file says what was changed.
